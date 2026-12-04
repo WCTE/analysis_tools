@@ -75,14 +75,14 @@ if __name__ == "__main__":
     trigger_type       = run_info["trigger_type"]
     beam_analysis_type = run_info["beam_analysis_type"]
 
-    kaon_runs_list = [2288, 2292, 2293, 2295, 2297, 2299, 2300, 2301, 2304, 2320, 2323, 2324, 2338, 2342, 2285, 2286, 2289, 2290, 2303, 2340]
+    kaon_runs_list = [2288, 2292, 2293, 2295, 2297, 2299, 2300, 2301, 2304, 2320, 2323, 2324, 2338, 2342, 2285, 2286, 2289, 2290, 2303, 2340, 2284]
 
     
 
 
 
 
-    if args.run_number in kaon_runs_list:
+    if int(args.run_number) in kaon_runs_list:
         # Handle kaon runs differently
         beam_analysis_type = "kaon_run"
 
@@ -93,7 +93,7 @@ if __name__ == "__main__":
         # Default: run all pipeline steps (None tells the pipeline function to use its own default)
         trigger_type_pipeline_steps = None
         run_trigger_pipeline        = True
-        run_vme_processing          = (beam_analysis_type in ["normal", "missing_act"])
+        run_vme_processing          = (beam_analysis_type in ["normal", "missing_act", "kaon_run"])
         run_t5_analysis             = True
     else:
         #user has specified steps to run specific steps
@@ -157,6 +157,12 @@ if __name__ == "__main__":
             beam_cmd.append("--no_acts")
         if beam_analysis_type == "kaon_run":
             beam_cmd.append("--is_kaon_run")
+        # Runs which separate e/mu/pi with TOF instead of the ACTs
+        # (low momentum only: TOF cannot separate e/mu/pi in runs 1569-1571, 1400-1500 MeV/c)
+        emupi_tof_runs_list = [1536, 1537, 1538, 1539, 1540, 1541, 1542, 1543, 1582, 1586]
+        if int(args.run_number) in emupi_tof_runs_list:
+            beam_cmd.extend(["--use_emupi_TOF_separation", "--no_acts"])
+        print(f"[BEAM ANALYSIS] Command: {' '.join(beam_cmd)}", flush=True)
         result = subprocess.run(beam_cmd)
         if result.returncode != 0:
             print(f"[ERROR] Beam analysis failed for run {args.run_number}")

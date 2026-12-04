@@ -103,7 +103,7 @@ for input_file in args.input_files:
     use_emupi_TOF_separation = args.use_emupi_TOF_separation
     
     #overwrite the use_emupi_TOF_separation to True for low momentum runs before the degaussing, as the ACTs are not working properly for these runs
-    if run_number < 1441 and abs(run_momentum) < 300:
+    if run_number < 1441 and abs(run_momentum) < 230:
         use_emupi_TOF_separation = True
         
 
@@ -169,3 +169,4 @@ for input_file in args.input_files:
 
         #Output to a root file
         ana.output_to_root(output_filename)
+ 
